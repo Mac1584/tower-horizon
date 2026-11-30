@@ -56,20 +56,100 @@
     doc.setDrawColor(188,199,208);doc.line(30,758,582,758);doc.setFontSize(8);
     line("BETA / "+s.version+" / "+page+" OF "+total,775);
   }
-  let busy=false;
-  $("exportRfPdf").addEventListener("click",async()=>{
-    if(busy)return;busy=true;$("exportRfPdf").disabled=true;
-    const status=$("rfExportStatus");
-    try{
-      const s=window.TowerRFUI.getSnapshot();if(!s)throw new Error("Complete the RF inputs before exporting.");
-      if(!window.jspdf?.jsPDF)await window.TowerHorizonExports?.ensurePdfLibrary();
-      if(!window.jspdf?.jsPDF)throw new Error("PDF library unavailable. Reload and try again.");
-      if(!window.TowerRFUI.isCurrent(s))throw new Error("Inputs changed during export. Export the new result.");
-      const doc=new window.jspdf.jsPDF({orientation:"portrait",unit:"pt",format:"letter",compress:true});
-      drawPage(doc,s);doc.save("tower-horizon-rf-"+s.calculatedAt.slice(0,10)+".pdf");
-      status.textContent="RF reference PDF downloaded with both directions and model assumptions.";
-    }catch(error){status.textContent="RF PDF failed: "+error.message;}
-    finally{busy=false;$("exportRfPdf").disabled=false;}
+  const shareButton = $("exportRfPdf");
+  const downloadButton = $("downloadRfPdfFallback");
+  const status = $("rfExportStatus");
+  const browser = window.navigator;
+  const supportsSharing = typeof browser?.share === "function" && typeof browser?.canShare === "function";
+  let busy = false;
+  let pending = null;
+
+  if (supportsSharing) shareButton.querySelector("span").textContent = "Share PDF";
+
+  function clearPending() {
+    pending = null;
+    downloadButton.hidden = true;
+  }
+
+  function download({ doc, filename }) {
+    doc.save(filename);
+    clearPending();
+    status.textContent = "RF reference PDF downloaded with both directions and model assumptions.";
+  }
+
+  async function share() {
+    try {
+      await browser.share({ files: [pending.file] });
+      clearPending();
+      status.textContent = "RF reference PDF shared.";
+    } catch (error) {
+      if (!pending) return;
+      downloadButton.hidden = false;
+      status.textContent = error.name === "AbortError"
+        ? "Sharing canceled. Tap Share PDF to try again."
+        : "Sharing is unavailable. Download the PDF instead.";
+    }
+  }
+
+  shareButton.addEventListener("click", async () => {
+    if (busy) return;
+    busy = true;
+    shareButton.disabled = true;
+    downloadButton.disabled = true;
+    try {
+      if (pending && window.TowerRFUI.isCurrent(pending.snapshot)) {
+        await share();
+        return;
+      }
+      const snapshot = window.TowerRFUI.getSnapshot();
+      if (!snapshot) throw new Error("Complete the RF inputs before exporting.");
+      if (!window.jspdf?.jsPDF) await window.TowerHorizonExports?.ensurePdfLibrary();
+      if (!window.jspdf?.jsPDF) throw new Error("PDF library unavailable. Reload and try again.");
+      if (!window.TowerRFUI.isCurrent(snapshot)) throw new Error("Inputs changed during export. Export the new result.");
+
+      const doc = new window.jspdf.jsPDF({ orientation: "portrait", unit: "pt", format: "letter", compress: true });
+      drawPage(doc, snapshot);
+      const filename = "tower-horizon-rf-" + snapshot.calculatedAt.slice(0, 10) + ".pdf";
+      const report = { doc, filename, snapshot };
+      if (supportsSharing) {
+        const file = new File([doc.output("blob")], filename, { type: "application/pdf" });
+        if (browser.canShare({ files: [file] })) {
+          pending = { ...report, file };
+          if (browser.userActivation?.isActive !== false) {
+            await share();
+          } else {
+            downloadButton.hidden = false;
+            status.textContent = "PDF ready. Tap Share PDF again to choose where to send it.";
+          }
+          return;
+        }
+      }
+      download(report);
+    } catch (error) {
+      status.textContent = "RF PDF failed: " + error.message;
+    } finally {
+      busy = false;
+      shareButton.disabled = false;
+      downloadButton.disabled = false;
+    }
   });
+
+  downloadButton.addEventListener("click", () => {
+    if (pending && window.TowerRFUI.isCurrent(pending.snapshot)) {
+      try {
+        download(pending);
+      } catch (error) {
+        status.textContent = "RF PDF failed: " + error.message;
+      }
+    }
+  });
+
+  if (supportsSharing) {
+    window.addEventListener("towerRFUpdated", () => {
+      if (!pending) return;
+      clearPending();
+      status.textContent = "";
+    });
+  }
   window.TowerRFReport=Object.freeze({drawPage});
 })();

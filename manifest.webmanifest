@@ -1,0 +1,15 @@
+{
+  "id": "./",
+  "name": "Tower Horizon | Inwood Tech",
+  "short_name": "Tower Horizon",
+  "description": "Radio horizon, terrain analysis, and two-way RF link estimates.",
+  "start_url": "./#rf",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#112d3f",
+  "background_color": "#f1f4f3",
+  "icons": [
+    { "src": "icons/tower-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/tower-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

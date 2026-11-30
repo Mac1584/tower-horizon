@@ -2,9 +2,12 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="description" content="Estimate radio horizons, assess USGS terrain visibility, and compare two-way frequency-aware RF budgets. Export terrain and RF reference reports.">
   <title>Tower Horizon Calculator v2.1 — Waypoint Utility Web</title>
+  <meta name="theme-color" content="#112d3f">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/tower-180.png">
   <link rel="canonical" href="https://tower.inwoodtech.com/">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Tower Horizon Calculator 2.1 | Waypoint Utility Web">
@@ -17,6 +20,7 @@
   <link rel="stylesheet" href="waypoint.css">
   <link rel="stylesheet" href="style.css?v=2.1.0-beta.1">
   <link rel="stylesheet" href="vendor/leaflet-1.9.4.css">
+  <link rel="stylesheet" href="phone.css?v=1">
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="" defer></script>
   <script src="script.js" defer></script>
   <script src="terrain.js?v=2.1.0-beta.1" defer></script>
@@ -26,8 +30,9 @@
   <script src="export.js?v=2.1.0-beta.1" defer></script>
   <script src="rf.js?v=2.1.0-beta.1" defer></script>
   <script src="rf-ui.js?v=2.1.0-beta.1" defer></script>
-  <script src="rf-report.js?v=2.1.0-beta.1" defer></script>
+  <script src="rf-report.js?v=2.1.0-beta.1-phone.1" defer></script>
   <script src="path-report.js?v=2.1.0-beta.1" defer></script>
+  <script src="phone.js?v=1" defer></script>
 </head>
 <body>
   <a class="wuw-skip" href="#calculator">Skip to calculator</a>
@@ -36,6 +41,10 @@
       <p class="wuw-brand"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 20h18M7 20l5-17 5 17M9 13h6M8 17h8M6 7h3M15 7h3M4 4h4M16 4h4"/></svg>Waypoint Utility Web</p>
       <h1 class="wuw-title">Tower Horizon Calculator</h1>
       <p class="wuw-subtitle">How far can that tower see? Antenna height, Earth's curvature, and the radio horizon.</p>
+    </div>
+    <div class="phone-brand">
+      <img src="icons/tower-180.png" width="46" height="46" alt="">
+      <div><p>Inwood Tech</p><h1>Tower Horizon</h1></div>
     </div>
     <div class="wuw-meta"><span class="wuw-version">VERSION 2.1</span><span class="wuw-status beta">STATUS: BETA</span></div>
   </header>
@@ -54,7 +63,7 @@
     <div class="workspace">
       <div class="controls">
         <section class="wuw-panel" aria-labelledby="inputsTitle">
-          <h2 class="wuw-panel-title" id="inputsTitle"><svg class="wuw-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18M3 17h18M8 4v6M16 14v6"/></svg>Inputs <span class="unit-tag">Heights in feet</span></h2>
+          <h2 class="wuw-panel-title" id="inputsTitle" tabindex="-1"><svg class="wuw-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18M3 17h18M8 4v6M16 14v6"/></svg>Inputs <span class="unit-tag">Heights in feet</span></h2>
           <div class="wuw-panel-content">
             <form id="towerForm" novalidate>
               <label for="location">Location <span class="optional">coordinates, U.S. street address or ZIP</span></label>
@@ -124,8 +133,9 @@
       </aside>
     </div>
     <section class="wuw-panel method" id="terrain" aria-labelledby="terrainTitle">
-  <h2 class="wuw-panel-title" id="terrainTitle">USGS 3DEP — Terrain &amp; Line-of-Sight Analysis <span class="unit-tag">BETA</span></h2>
+  <h2 class="wuw-panel-title" id="terrainTitle" tabindex="-1">USGS 3DEP — Terrain &amp; Line-of-Sight Analysis <span class="unit-tag">BETA</span></h2>
   <div class="wuw-panel-content">
+    <div class="terrain-inputs">
     <p class="hint">USGS elevations are interpolated bare-earth estimates. This models terrain visibility, not received signal strength. Use actual antenna center AGL when known. FCC lookup or coordinate entry populates the transmitter location.</p>
     <div class="terrain-purpose-banner">
       <strong>TWO WAYS TO USE TOWER HORIZON</strong>
@@ -152,39 +162,59 @@
         <div class="terrain-metrics"><div><span>Terrain path</span><strong id="terrainResult">—</strong></div><div><span>Minimum clearance</span><strong id="pathClearance">—</strong></div><div class="wide"><span>Additional height to clear sampled terrain (either endpoint)</span><strong id="requiredHeight">—</strong></div></div>
         <div class="path-report-actions">
           <p class="terrain-download-title">POINT-TO-POINT REPORT</p>
+          <a class="phone-path-link" href="#rf">View RF Link inputs and results</a>
           <button type="button" id="exportPathPdf" disabled>Download Two-way Link PDF</button>
           <p class="hint">Two-page Letter report with both RF directions and the two sites, path distance, compass bearing, geometric clearance, elevation profile, and one 30° sector centered on the link. The sector is visual context, not an antenna beamwidth or predicted coverage.</p>
         </div>
       </div>
     </div>
+    </div>
     <section id="rf" class="wuw-panel rf-panel" aria-labelledby="rfTitle">
-      <h2 class="wuw-panel-title" id="rfTitle">RF Link Reference <span class="unit-tag">VERSION 2.1 / BETA</span></h2>
+      <h2 class="wuw-panel-title" id="rfTitle" tabindex="-1">RF Link <span class="unit-tag">VERSION 2.1 / BETA</span></h2>
       <div class="wuw-panel-content">
-        <p>Compare free-space receiver-input power in both directions.  The height and terrain calculations above remain separate from this frequency-aware reference.</p>
+        <p class="rf-intro">Estimate free-space received power in both directions.</p>
         <form id="rfForm" aria-labelledby="rfTitle" novalidate>
-          <div class="rf-grid">
-            <div><label for="rfPreset">Starting equipment preset</label><select id="rfPreset" name="preset"></select></div>
-            <div><label for="rfDistanceMode">Distance source</label><select id="rfDistanceMode" name="distanceMode"><option value="manual">Quick estimate: manual distance</option><option value="path">Selected terrain path</option></select></div>
-            <div><label for="rfDistance">Manual distance (miles, required)</label><input id="rfDistance" name="distance" type="number" min="0.000001" step="any" required value="10" aria-invalid="false"></div>
-            <div><label for="rfFrequency">A to B frequency (MHz, required)</label><input id="rfFrequency" name="frequency" type="number" min="0.000001" step="any" required value="2050" aria-invalid="false"></div>
-            <div><label for="rfEnvironment">Path environment (optional)</label><select id="rfEnvironment" name="environment"><option>Unspecified</option><option>Land</option><option>Freshwater</option><option>Saltwater</option><option>Mixed land / water</option></select></div>
-            <div class="rf-check"><input id="rfSeparateFrequency" name="separateFrequency" type="checkbox"><label for="rfSeparateFrequency">Use a different B to A frequency</label></div>
-            <div id="rfReverseWrap" hidden><label for="rfReverseFrequency">B to A frequency (MHz, required when enabled)</label><input id="rfReverseFrequency" name="reverseFrequency" type="number" min="0.000001" step="any" required value="2050" aria-invalid="false"></div>
+          <div class="rf-mode-buttons" role="group" aria-label="Distance source">
+            <button type="button" data-rf-mode="manual" aria-pressed="true">Quick estimate</button>
+            <button type="button" data-rf-mode="path" aria-pressed="false">Terrain path</button>
           </div>
-          <details class="rf-details"><summary>Equipment at each site (all values required)</summary>
-            <p class="hint">Power is conducted transmitter output.  Passive losses include feedline and connectors; receive power is after RX passive loss, before active gain or downconversion.  Gains are dBi, not dBd.</p>
-            <div class="rf-endpoints"><fieldset><legend>Site A / origin</legend><div id="rfEquipmentA" class="input-grid"></div></fieldset><fieldset><legend>Site B / remote</legend><div id="rfEquipmentB" class="input-grid"></div></fieldset></div>
-            <button id="rfResetPreset" type="button" class="secondary-button">Restore starting preset</button>
-          </details>
-          <p class="hint">Presets are editable planning examples, not verified installed equipment or channel assignments.  Non-ENG gains of 0 dBi are neutral placeholders.  Passive losses are design allowances.  Confirm actual frequency, power, antennas, and losses.</p>
-          <p id="rfStatus" class="hint"></p><p id="rfError" class="status error" role="status"></p>
+          <div class="rf-setup">
+            <h3 class="rf-setup-title">Link setup</h3>
+            <div class="rf-grid">
+              <div class="rf-mode-select"><label for="rfDistanceMode">Distance source</label><select id="rfDistanceMode" name="distanceMode"><option value="manual">Quick estimate: manual distance</option><option value="path">Selected terrain path</option></select></div>
+              <div class="rf-manual-distance"><label for="rfDistance">Distance <span>(mi)</span></label><input id="rfDistance" name="distance" type="number" inputmode="decimal" min="0.000001" step="any" required value="10" aria-invalid="false"></div>
+              <div><label for="rfFrequency">A to B frequency <span>(MHz)</span></label><input id="rfFrequency" name="frequency" type="number" inputmode="decimal" min="0.000001" step="any" required value="2050" aria-invalid="false"></div>
+              <div class="rf-preset-field"><label for="rfPreset">Equipment preset</label><select id="rfPreset" name="preset"></select></div>
+            </div>
+            <a href="#terrain" class="rf-terrain-link">Open terrain analysis</a>
+            <details class="rf-details rf-equipment">
+              <summary>Edit site equipment and link options</summary>
+              <p class="hint">Power is conducted transmitter output.  Receive power is after passive loss, before active gain or downconversion.  Antenna gains are in dBi.</p>
+              <div class="rf-endpoints"><fieldset><legend>Site A / origin</legend><div id="rfEquipmentA" class="input-grid"></div></fieldset><fieldset><legend>Site B / remote</legend><div id="rfEquipmentB" class="input-grid"></div></fieldset></div>
+              <div class="rf-grid rf-options">
+                <div><label for="rfEnvironment">Path environment (optional)</label><select id="rfEnvironment" name="environment"><option>Unspecified</option><option>Land</option><option>Freshwater</option><option>Saltwater</option><option>Mixed land / water</option></select></div>
+                <div class="rf-check"><input id="rfSeparateFrequency" name="separateFrequency" type="checkbox"><label for="rfSeparateFrequency">Use a different B to A frequency</label></div>
+                <div id="rfReverseWrap" hidden><label for="rfReverseFrequency">B to A frequency (MHz)</label><input id="rfReverseFrequency" name="reverseFrequency" type="number" inputmode="decimal" min="0.000001" step="any" required value="2050" aria-invalid="false"></div>
+              </div>
+              <button id="rfResetPreset" type="button" class="secondary-button">Restore starting preset</button>
+              <p class="hint">Presets are editable planning examples.  Confirm the operating frequency, power, antenna gains, and losses.  Non-ENG gains of 0 dBi are neutral placeholders.</p>
+            </details>
+            <p id="rfError" class="status error" role="status"></p>
+          </div>
         </form>
+        <h3 class="rf-results-title">Estimated receive power</h3>
         <div class="rf-results" aria-label="Free-space results">
-          <div class="result"><span>A → B receiver input</span><strong id="rfAB">—</strong><small id="rfABLoss"></small></div>
-          <div class="result"><span>B → A receiver input</span><strong id="rfBA">—</strong><small id="rfBALoss"></small></div>
+          <div class="result"><span>Site A → Site B</span><strong id="rfAB">—</strong><small id="rfABLoss"></small></div>
+          <div class="result"><span>Site B → Site A</span><strong id="rfBA">—</strong><small id="rfBALoss"></small></div>
         </div>
         <p id="rfContext" class="hint"></p>
-        <button id="exportRfPdf" type="button">Download RF Reference PDF</button><p id="rfExportStatus" class="status" role="status"></p>
+        <p id="rfStatus" class="hint"></p>
+        <button id="exportRfPdf" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m-4 4 4-4 4 4M7 10H4v11h16V10h-3"/></svg>
+          <span>Download RF Reference PDF</span>
+        </button>
+        <button id="downloadRfPdfFallback" class="secondary-button" type="button" hidden>Download PDF instead</button>
+        <p id="rfExportStatus" class="status" role="status"></p>
         <details class="rf-details"><summary>Environment, refraction, and model limits</summary>
           <p id="rfScenarios"></p>
           <p>These k values are sensitivity assumptions, not weather forecasts.  Select a k value above and rerun the terrain path to assess its geometric effect.  Environment labels do not change the free-space power estimate.</p>
@@ -194,6 +224,7 @@
         </details>
       </div>
     </section>
+    <div class="terrain-outputs">
     <h3>Elevation cross-section</h3><div class="terrain-chart-wrap"><svg id="terrainChart" viewBox="0 0 900 295" role="img" aria-label="Terrain profile; run a path analysis to populate" preserveAspectRatio="xMidYMid meet"></svg></div>
     <div class="terrain-subpanel terrain-coverage"><h3>3. 360° terrain-visibility map</h3>
       <div class="terrain-processing-notice" role="note" aria-label="Terrain scan processing notice">
@@ -225,10 +256,11 @@
       </div>
       <p class="hint">Map legend: <span class="legend green">Green = mostly terrain-clear</span> <span class="legend red">Red = mostly terrain-blocked</span> <span class="legend gray">Gray = incomplete terrain data</span> <span class="legend blue">Blue dashed = theoretical horizon</span>. Estimates reflect sampled paths and elevations only.</p>
     </div>
+    </div>
   </div>
 </section>
     <section class="wuw-panel method" id="method" aria-labelledby="methodTitle">
-      <h2 class="wuw-panel-title" id="methodTitle"><svg class="wuw-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19h18M6 16l4-8 4 5 5-9M3 4v15"/></svg>Method &amp; assumptions</h2>
+      <h2 class="wuw-panel-title" id="methodTitle" tabindex="-1"><svg class="wuw-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19h18M6 16l4-8 4 5 5-9M3 4v15"/></svg>Method &amp; assumptions</h2>
       <div class="wuw-panel-content assumption-grid">
         <div><h3>Distance from both antenna heights</h3><p>Heights hₜ and hᵣ are in feet AGL; distances are in miles.</p><p class="formula">Radio: d ≈ 1.415 × (√hₜ + √hᵣ)<br>Geometric: d ≈ 1.225 × (√hₜ + √hᵣ)</p><p>The calculation uses √(2kRh) for each endpoint, R = 6,371 km, and k = 4/3 for a standard refracting atmosphere or k = 1 for geometric line of sight. Coefficients shown are rounded; calculations use the constants directly. See <a href="https://www.itu.int/dms_pub/itu-r/opb/rep/R-REP-P.2345-2015-PDF-E.pdf" target="_blank" rel="noopener noreferrer">ITU horizon geometry</a>.</p></div>
         <div><h3>A useful first approximation</h3><p>Area = πd², a theoretical circle in square miles. Radiation center AMSL = base elevation AMSL + radiation center AGL.</p><p>Assumes a smooth Earth and similar ground elevations at both ends. These heights are not HAAT (height above average terrain). Base elevation is not added to the horizon height.</p><p>The 8 m antenna setback is a rough convenience estimate, not FCC antenna data. Enter the actual radiation center when known. Geocoded addresses and ZIP centers are approximations, not surveyed tower sites. Population and density are reserved for a future data integration.</p></div>
@@ -236,10 +268,16 @@
       </div>
     </section>
     <section class="wuw-panel sources" id="sources" aria-labelledby="sourcesTitle">
-      <h2 class="wuw-panel-title" id="sourcesTitle"><svg class="wuw-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7l1 2 1-2h7v15h-7l-1 2-1-2H4zM12 6v15M7 8h2M15 8h2M7 12h2M15 12h2"/></svg>Sources &amp; reference desk</h2>
+      <h2 class="wuw-panel-title" id="sourcesTitle" tabindex="-1"><svg class="wuw-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7l1 2 1-2h7v15h-7l-1 2-1-2H4zM12 6v15M7 8h2M15 8h2M7 12h2M15 12h2"/></svg>Sources &amp; reference desk</h2>
       <div class="wuw-panel-content"><nav class="source-links" aria-label="Source links"><a href="https://wireless2.fcc.gov/UlsApp/AsrSearch/asrRegistrationSearch.jsp" target="_blank" rel="noopener noreferrer">FCC ASR search</a><a href="https://www.fcc.gov/" target="_blank" rel="noopener noreferrer">FCC</a><a href="https://www.census.gov/" target="_blank" rel="noopener noreferrer">U.S. Census Bureau</a><a href="https://www.usgs.gov/" target="_blank" rel="noopener noreferrer">USGS</a><a href="https://www.rabbitears.info/" target="_blank" rel="noopener noreferrer">RabbitEars ↗</a></nav><p class="hint">RabbitEars is linked as a courtesy. This independent calculator is not affiliated with or endorsed by RabbitEars, the FCC, the Census Bureau, or USGS. Educational estimates only.</p></div>
     </section>
+    <p class="phone-reference"><a href="#method">Method and sources</a></p>
   </main>
+  <nav class="phone-nav" aria-label="Calculator views">
+    <a href="#calculator"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17h18M4 15a9 9 0 0 1 16 0M9 7a3 3 0 0 1 6 0"/></svg><span>Horizon</span></a>
+    <a href="#terrain"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 19 7-13 4 8 3-5 6 10Z"/></svg><span>Terrain</span></a>
+    <a href="#rf"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="1.5"/><path d="M8 8a6 6 0 0 0 0 8m8-8a6 6 0 0 1 0 8M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14"/></svg><span>RF Link</span></a>
+  </nav>
   <footer class="wuw-footer"><strong>Waypoint Utility Web</strong><span>Tower Horizon Calculator · VERSION 2.1 · STATUS: BETA</span><span>Engineering estimates / field reference</span></footer>
 </body>
 </html>
